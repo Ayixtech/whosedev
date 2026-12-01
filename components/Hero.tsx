@@ -1,6 +1,6 @@
 import Image from 'next/image';
 
-const SHOT = '/whosedevImg.jpeg'; // <- your file name in /public
+const SHOT = '/images/whosedevImg.jpeg'; // <- your file name in /public
 const W = 1526, H = 1021;            // <- your screenshot's real pixel size
 
 export default function Hero() {
