@@ -52,7 +52,7 @@ export default function Header() {
             <Link key={l} href={h} className={active === l ? 'on' : ''} onClick={() => { setClicked(l); setOpen(false); }}>{l}</Link>
           ))}
         </nav>
-        <Link className="gs" href="/#cta">Get Started <span aria-hidden="true">→</span></Link>
+        <Link className="gs" href="/signin">Get Started <span aria-hidden="true">→</span></Link>
         <button className="hmb" aria-label="Menu" aria-expanded={open} onClick={() => setOpen(!open)}>☰</button>
       </div>
     </header>

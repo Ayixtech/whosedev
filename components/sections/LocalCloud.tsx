@@ -1,101 +1,233 @@
 'use client';
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 
-type L = { p?: string; t: string; k: 'cmd' | 'ok' | 'dim' };
-const FILE = 'WhoseDev / Offline models';
-const SCENES: { step: string; lines: L[] }[] = [
-  { step: 'Install Ollama from your workspace', lines: [{ p: '$ ', t: 'ollama install', k: 'cmd' }, { t: 'Ollama ready', k: 'ok' }] },
-  { step: 'Choose a compatible local model', lines: [{ t: 'Ollama ready', k: 'ok' }, { p: 'Model: ', t: 'compatible local model ▾', k: 'cmd' }] },
-  { step: 'Continue with supported local workflows', lines: [{ t: 'Ollama ready', k: 'ok' }, { p: 'Model: ', t: 'compatible local model', k: 'dim' }, { t: 'Local inference. Local context.', k: 'cmd' }] },
+const PANEL = 'ladies'; // any file in /public/collage without "-d.jpg"
+
+type Row = { n: number; c: ReactNode; cls?: string };
+const clamp = (n: number, a = 0, b = 1) => Math.min(b, Math.max(a, n));
+const cr = <i className="fs-cr" />;
+
+function Lines({ rows }: { rows: Row[] }) {
+  let t = 0.45;
+  return (
+    <>
+      {rows.map((r, i) => {
+        const d = t;
+        t += r.n * 0.034 + 0.2;
+        return (
+          <div
+            key={i}
+            className={'ln' + (r.cls ? ' ' + r.cls : '')}
+            style={{ '--n': r.n, '--d': d.toFixed(2) + 's' } as CSSProperties}
+          >
+            {r.c}
+          </div>
+        );
+      })}
+    </>
+  );
+}
+
+function List({ items, d0 = 1.2 }: { items: { t: ReactNode; k?: 'kv' | 'done' | 'bad' }[]; d0?: number }) {
+  return (
+    <ul className="fs-ck">
+      {items.map((it, i) => (
+        <li key={i} className={it.k} style={{ '--d': (d0 + i * 0.45).toFixed(2) + 's' } as CSSProperties}>
+          {it.t}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function Win({ title, cls, children }: { title: string; cls: string; children: ReactNode }) {
+  return (
+    <div className={'fs-w ' + cls}>
+      <div className="fs-bar"><i /><i /><i /><span>{title}</span></div>
+      <div className="fs-body">{children}</div>
+    </div>
+  );
+}
+
+const STEPS = [
+  {
+    t: 'Install Ollama from your workspace',
+    d: 'Configure the local runtime directly inside WhoseDev so offline inference is ready without leaving your editor.',
+    wa: 'WhoseDev / Offline models',
+    wb: 'Runtime status',
+    a: () => (
+      <Lines rows={[
+        { n: 16, c: <><span className="lc-p">$ </span>ollama install</> },
+        { n: 28, c: 'Fetching local runtime…', cls: 'ghost' },
+        { n: 14, c: <><span className="lc-ok">✓ </span>Ollama ready{cr}</> },
+      ]} />
+    ),
+    b: () => (
+      <>
+        <div className="fs-hd ok">Runtime initialized</div>
+        <List d0={1.3} items={[
+          { k: 'done', t: 'Install Ollama from your workspace' },
+          { t: 'Choose a compatible local model' },
+          { t: 'Continue with supported local workflows' },
+        ]} />
+      </>
+    ),
+  },
+  {
+    t: 'Choose a compatible local model',
+    d: 'Select an installed open-weight model suited to your machine’s memory and task complexity.',
+    wa: 'WhoseDev / Offline models',
+    wb: 'Runtime status',
+    a: () => (
+      <Lines rows={[
+        { n: 14, c: <><span className="lc-ok">✓ </span>Ollama ready</> },
+        { n: 31, c: <><span className="lc-p">Model: </span>compatible local model ▾{cr}</> },
+      ]} />
+    ),
+    b: () => (
+      <>
+        <div className="fs-hd ok">Model selected</div>
+        <List d0={1.1} items={[
+          { k: 'done', t: 'Install Ollama from your workspace' },
+          { k: 'done', t: 'Choose a compatible local model' },
+          { t: 'Continue with supported local workflows' },
+        ]} />
+      </>
+    ),
+  },
+  {
+    t: 'Continue with supported local workflows',
+    d: 'Run completions and inline edits entirely on-device with zero external network calls.',
+    wa: 'WhoseDev / Offline models',
+    wb: 'Runtime status',
+    a: () => (
+      <Lines rows={[
+        { n: 14, c: <><span className="lc-ok">✓ </span>Ollama ready</> },
+        { n: 29, c: <><span className="lc-p">Model: </span><span className="ghost">compatible local model</span></> },
+        { n: 31, c: <>Local inference. Local context.{cr}</> },
+      ]} />
+    ),
+    b: () => (
+      <>
+        <div className="fs-hd ok">Offline mode active</div>
+        <List d0={1.1} items={[
+          { k: 'done', t: 'Install Ollama from your workspace' },
+          { k: 'done', t: 'Choose a compatible local model' },
+          { k: 'done', t: 'Continue with supported local workflows' },
+        ]} />
+      </>
+    ),
+  },
 ];
-type Row = L & { s: string };
 
 export default function LocalCloud() {
+  const root = useRef<HTMLDivElement>(null);
   const [scene, setScene] = useState(0);
-  const [rows, setRows] = useState<Row[]>([]);
-  const [typing, setTyping] = useState(-1);
+  const [auto, setAuto] = useState(true);
+  const cur = STEPS[scene];
 
   useEffect(() => {
-    let dead = false;
+    const el = root.current!;
     const rm = matchMedia('(prefers-reduced-motion:reduce)').matches;
-    const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
-    const lines = SCENES[scene].lines;
-    setRows([]); setTyping(-1);
-    (async () => {
-      for (let i = 0; i < lines.length; i++) {
-        const l = lines[i];
-        if (rm || l.k !== 'cmd') {
-          await wait(rm ? 0 : 450); if (dead) return;
-          setRows((r) => [...r, { ...l, s: l.t }]); continue;
-        }
-        setRows((r) => [...r, { ...l, s: '' }]); setTyping(i);
-        for (let c = 1; c <= l.t.length; c++) {
-          await wait(55); if (dead) return;
-          setRows((r) => r.map((x, j) => (j === i ? { ...x, s: l.t.slice(0, c) } : x)));
-        }
-        setTyping(-1); await wait(250); if (dead) return;
-      }
-      await wait(3600); if (dead) return;
-      setScene((s) => (s + 1) % SCENES.length);
-    })();
-    return () => { dead = true; };
-  }, [scene]);
+    if (rm) {
+      el.classList.add('on');
+      return;
+    }
+
+    const enter = new IntersectionObserver(([e]) => { if (e.isIntersecting) el.classList.add('on'); }, { threshold: 0.25 });
+    const leave = new IntersectionObserver(([e]) => { if (!e.isIntersecting) el.classList.remove('on'); }, { rootMargin: '400px 0px' });
+    enter.observe(el);
+    leave.observe(el);
+
+    let raf = 0;
+    const tick = () => {
+      raf = 0;
+      const b = el.getBoundingClientRect();
+      el.style.setProperty('--p', clamp((b.top + b.height / 2 - innerHeight / 2) / innerHeight, -1, 1).toFixed(3));
+    };
+    const onScroll = () => { if (!raf) raf = requestAnimationFrame(tick); };
+    tick();
+    addEventListener('scroll', onScroll, { passive: true });
+    addEventListener('resize', onScroll);
+
+    return () => {
+      cancelAnimationFrame(raf);
+      enter.disconnect();
+      leave.disconnect();
+      removeEventListener('scroll', onScroll);
+      removeEventListener('resize', onScroll);
+    };
+  }, []);
+
+  // Optional gentle auto-advance through the 3 steps until the user clicks one manually
+  useEffect(() => {
+    if (!auto || matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+    const id = setInterval(() => setScene((s) => (s + 1) % STEPS.length), 5200);
+    return () => clearInterval(id);
+  }, [auto]);
 
   return (
-    <section className="rv" id="models"><div className="w">
-      <div className="lc">
-        <div className="lc-l">
-          <p className="fx-eye">Local models with Ollama</p>
-          <h2 className="fx-title">Keep the work on your machine. <span>Set up Ollama, download a compatible model, and bring local AI into your WhoseDev workspace.</span></h2>
-          <ol className="lc-steps">
-            {SCENES.map((s, i) => (
-              <li key={s.step} className={i === scene ? 'on' : i < scene ? 'done' : ''}>
-                <button onClick={() => setScene(i)}><span className="lc-n">{i < scene ? '✓' : i + 1}</span>{s.step}</button>
-              </li>
-            ))}
-          </ol>
-          <p className="lc-note">Local inference. Local context. Offline use requires initial setup. Available features and performance depend on the model and your hardware.</p>
-        </div>
+    <section id="models">
+      <div className="w">
+        <div className="fs2" ref={root} style={{ '--img': `url(/collage/${PANEL}-d.jpg)` } as CSSProperties}>
+          <div className="fs-l">
+            <div className="fs-eye">Local models with Ollama</div>
+            <p className="fs-title" role="heading" aria-level={2}>
+              Keep the work on your machine.{' '}
+              <span>Set up Ollama, download a compatible model, and bring local AI into your WhoseDev workspace.</span>
+            </p>
 
-        <div className="lc-frame media">
-          <div className="mesh m3" />
-          <div className="fx-win lc-term">
-            <div className="fx-bar"><i /><i /><i /><span>{FILE}</span></div>
-            <div className="fx-body lc-body">
-              {rows.map((r, i) => (
-                <div key={i} className={'lc-' + r.k}>
-                  {r.k === 'ok' && <em>✓ </em>}{r.p && <span className="lc-p">{r.p}</span>}{r.s}{typing === i && <span className="lc-caret" />}
-                </div>
+            <ol className="fs-list">
+              {STEPS.map((s, i) => (
+                <li key={s.t} className={i === scene ? 'on' : i < scene ? 'done' : ''}>
+                  <button
+                    onClick={() => { setAuto(false); setScene(i); }}
+                    aria-expanded={i === scene}
+                  >
+                    <span className="fs-n">{i < scene ? '✓' : String(i + 1).padStart(2, '0')}</span>
+                    <span className="fs-t">{s.t}</span>
+                  </button>
+                  <div className="fs-x"><p>{s.d}</p></div>
+                </li>
               ))}
-              {typing === -1 && rows.length > 0 && <span className="lc-caret" />}
-            </div>
-          </div>
-          <div className="fx-win lc-log">
-            {SCENES.map((s, i) => (
-              <div key={s.step} className={i < scene ? 'ok' : i === scene ? 'cur' : ''}><em>{i < scene ? '✓' : '›'}</em> {s.step}</div>
-            ))}
-          </div>
-        </div>
-      </div>
+            </ol>
 
-      <div className="lc-cloud">
-        <span className="tag">Optional cloud inference</span>
-        <h2>Protection you can see. Before the request leaves.</h2>
-        <p style={{ margin: '16px 0 0', maxWidth: '38em' }}>When sensitive values are detected, WhoseDev masks them locally and shows a protection summary. The remaining context is sent to your selected cloud provider.</p>
-        <div className="lc-flow">
-          <div className="lc-node"><span className="mono">01</span><h3>Your context</h3><code>apiKey: sk-••••example</code></div>
-          <i className="lc-wire" />
-          <div className="lc-node hot"><span className="mono">02</span><h3>Local masking</h3><code><b>&lt;API_KEY_1&gt;</b></code></div>
-          <i className="lc-wire" />
-          <div className="lc-node"><span className="mono">03</span><h3>Selected cloud model</h3><code>Remaining context</code></div>
+            <p className="lc-note">
+              Local inference. Local context. Offline use requires initial setup. Available features and performance depend on the model and your hardware.
+            </p>
+          </div>
+
+          <div className="fs-p">
+            <div className="fs-bg" />
+            <Win title={cur.wa} cls="fs-wa"><div key={scene}>{cur.a()}</div></Win>
+            <Win title={cur.wb} cls="fs-wb"><div key={scene}>{cur.b()}</div></Win>
+          </div>
         </div>
-        <div className="lc-two">
-          <p><b>See what was protected.</b> Inspect the types of sensitive values detected in your request.</p>
-          <p><b>See the masking in action.</b> Detected values are replaced with placeholders before cloud inference.</p>
+
+        <div className="lc-cloud">
+          <span className="tag">Optional cloud inference</span>
+          <h2>Protection you can see. Before the request leaves.</h2>
+          <p style={{ margin: '16px 0 0', maxWidth: '38em' }}>
+            When sensitive values are detected, WhoseDev masks them locally and shows a protection summary. The remaining context is sent to your selected cloud provider.
+          </p>
+          <div className="lc-flow">
+            <div className="lc-node"><span className="mono">01</span><h3>Your context</h3><code>apiKey: sk-••••example</code></div>
+            <i className="lc-wire" />
+            <div className="lc-node hot"><span className="mono">02</span><h3>Local masking</h3><code><b>&lt;API_KEY_1&gt;</b></code></div>
+            <i className="lc-wire" />
+            <div className="lc-node"><span className="mono">03</span><h3>Selected cloud model</h3><code>Remaining context</code></div>
+          </div>
+          <div className="lc-two">
+            <p><b>See what was protected.</b> Inspect the types of sensitive values detected in your request.</p>
+            <p><b>See the masking in action.</b> Detected values are replaced with placeholders before cloud inference.</p>
+          </div>
+          <p className="lc-end">
+            Local or cloud, know which path your workflow takes.{' '}
+            <Link href="https://whosedev.com/privacy">Explore our privacy approach ↗</Link>
+          </p>
         </div>
-        <p className="lc-end">Local or cloud, know which path your workflow takes. <Link href="https://whosedev.com/privacy">Explore our privacy approach ↗</Link></p>
       </div>
-    </div></section>
+    </section>
   );
 }

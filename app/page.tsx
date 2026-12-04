@@ -10,13 +10,14 @@ import GettingStarted from '../components/sections/GettingStarted';
 import Faq from '../components/sections/Faq';
 import FinalCta from '../components/sections/FinalCta';
 import Contact from '../components/sections/Contact';
+import FeatureStory from '../components/sections/FeatureStory';
 
 export default function Home() {
   return (
     <>
       <main>
         <Hero />
-        <Intro /><Features /><LocalCloud /><Journey /><Facts /><Products />
+        <Intro /><FeatureStory /><LocalCloud /><Journey /><Facts /><Products />
         <Languages /><GettingStarted /><FinalCta /><Faq /><Contact />
       </main>
     </>

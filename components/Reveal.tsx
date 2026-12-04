@@ -48,8 +48,16 @@ export default function Reveal() {
       el.style.transitionDelay = `${Math.min(i, 4) * 90}ms`;
     });
     // replays every time it enters or leaves the screen
-    const io = new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle('in', e.isIntersecting)), { threshold: 0.1, rootMargin: '0px 0px -6% 0px' });
-    [...q('.rv'), ...splits, ...q('[data-fx]')].forEach((el) => io.observe(el));
+    // const io = new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle('in', e.isIntersecting)), { threshold: 0.1, rootMargin: '0px 0px -6% 0px' });
+    // [...q('.rv'), ...splits, ...q('[data-fx]')].forEach((el) => io.observe(el));
+    // replays every time it enters or leaves the screen.
+// when it leaves through the top it slides away upward ("up"), so the reset never pushes it back into view
+const io = new IntersectionObserver((es) => es.forEach((e) => {
+  const t = e.target;
+  if (e.isIntersecting) { t.classList.add('in'); t.classList.remove('up'); }
+  else { t.classList.remove('in'); t.classList.toggle('up', e.boundingClientRect.top < innerHeight / 2); }
+}), { threshold: 0.1, rootMargin: '0px 0px -6% 0px' });
+[...q('.rv'), ...splits, ...q('[data-fx]')].forEach((el) => io.observe(el));
 
     const grows = GROW.flatMap((g) => q(g.sel).map((el) => ({ el, ...g })));
     const par = [...PAR.flatMap(([s, k]) => q(s).map((el) => [el, k] as [HTMLElement, number])), ...q('[data-par]').map((el) => [el, parseFloat(el.dataset.par || '0.1')] as [HTMLElement, number])];
