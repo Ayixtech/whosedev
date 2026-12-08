@@ -7,7 +7,9 @@ export default function ScrollText({ text }: { text: string }) {
   const [lit, setLit] = useState(0);
   useEffect(() => {
     const f = () => {
-      const r = ref.current!.getBoundingClientRect();
+      const el = ref.current;
+    if (!el) return;
+      const r = el.getBoundingClientRect();
       const p = Math.min(1, Math.max(0, (innerHeight * 0.9 - r.top) / (innerHeight * 0.55)));
       setLit(Math.round(p * words.length));
     };

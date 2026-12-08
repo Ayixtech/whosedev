@@ -18,7 +18,7 @@ export default function Hero() {
            <Typed />
             <p className="dv-lead">Build, refactor and debug in a privacy-first AI editor. Choose your models. Review the changes. Keep control.</p>
             <div className="cta">
-              <a className="btn p" href="#cta">Download for Linux <span aria-hidden="true">↗</span></a>
+              <a className="btn p" href="/signin">Get Started <span aria-hidden="true">→</span></a>
               <a className="btn" href="#demo">See how it works</a>
             </div>
           </div>

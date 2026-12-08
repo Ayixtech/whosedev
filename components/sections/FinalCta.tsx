@@ -14,8 +14,7 @@ export default function FinalCta() {
           <span className="tag">Your next workspace</span>
           <h2>Your code. Your agent. Your next great idea.</h2>
           <p>Build with a private AI code editor and local AI agents. Choose local models or connect to the cloud, with more control over how you work.</p>
-          <a className="btn p inv" href="https://whosedev.com/download">Download WhoseDev <span aria-hidden="true">↗</span></a>
-          <div className="dcta-c"><span>✓ Local AI with Ollama</span><span>✓ Optional cloud models</span><span>Choose your platform on the download page.</span></div>
+          <div className="dcta-c"><span>✓ Local AI with Ollama</span><span>✓ Optional cloud models</span></div>
         </div>
       </div>
     </section>

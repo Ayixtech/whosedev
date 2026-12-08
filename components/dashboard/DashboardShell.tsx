@@ -124,6 +124,19 @@ const ICO = {
   logout: 'M10 4H5v16h5M15 8l4 4-4 4M19 12H9',
   trash: 'M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13',
 };
+
+const TABS: { id: View; label: string; d: string }[] = [
+  { id: 'overview', label: 'Overview', d: 'M4 11l8-7 8 7v9H4z' },
+  { id: 'projects', label: 'Projects', d: ICO.folder },
+  { id: 'privacy', label: 'Privacy', d: ICO.shield },
+  { id: 'billing', label: 'Billing', d: ICO.card },
+  { id: 'settings', label: 'Settings', d: ICO.user },
+];
+const FEED = [
+  { t: 'Masked 3 values in checkout-api', w: '12 min ago' },
+  { t: 'Accepted a suggestion in cart.ts', w: '1 hour ago' },
+  { t: 'Switched model to local', w: 'Yesterday' },
+];
 const COVERS = ['drive', 'bells', 'halfdome', 'cypress', 'goldengate', 'ferris'];
 const STABS: { id: 'profile' | 'notif' | 'security' | 'danger'; label: string; d: string }[] = [
   { id: 'profile', label: 'Profile', d: ICO.user },

@@ -12,6 +12,7 @@ export default function SignInForm() {
   const [show, setShow] = useState(false);
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
+  const [step, setStep] = useState<1 | 2>(1);
 
   // hide the marketing header / footer on this page
   useEffect(() => {
@@ -37,7 +38,7 @@ export default function SignInForm() {
 
         <form className="au-f" onSubmit={submit} noValidate>
           <span className="au-eye">Welcome back</span>
-          <h1>Sign in to WhoseDev</h1>
+          <h2>Sign in</h2>
           <p>Pick up your projects where you left them.</p>
 
           <label className="au-lab">

@@ -23,7 +23,7 @@ export default function More() {
           <p className="bk-strong">Build with the best AI available.<br />Run locally when you need to.<br />Choose your model.<br />Control your context.<br />Keep your development environment yours.</p>
           <p>That is the direction we believe AI-assisted engineering should move toward.</p>
         </div></div></section>
-      <CtaBand title="Build With AI. Keep Control." text="Experience an AI-assisted development environment designed around local processing, model flexibility, privacy-aware context handling, and developer-controlled agentic workflows." a={['Download WhoseDev', 'https://whosedev.com/download']} b={['Contact Team', 'https://whosedev.com/contact']} />
+      <CtaBand title="Build With AI. Keep Control." text="Experience an AI-assisted development environment designed around local processing, model flexibility, privacy-aware context handling, and developer-controlled agentic workflows." a={['Get Started', '/signin']} b={['Report a bug', 'https://github.com/anotiai/whosedev-issue-tracker/issues/new/choose']} />
       <Newsletter />
     </>
   );

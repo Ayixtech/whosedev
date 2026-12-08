@@ -308,6 +308,7 @@ export default function FeatureStory() {
   const root = useRef<HTMLDivElement>(null);
   const [a, setA] = useState(0);
   const [on, setOn] = useState(true);
+  const [auto, setAuto] = useState(true);
   const cur = STEPS[a];
 
   useEffect(() => {
@@ -330,6 +331,12 @@ export default function FeatureStory() {
     tick(); addEventListener('scroll', onScroll, { passive: true }); addEventListener('resize', onScroll);
     return () => { cancelAnimationFrame(raf); enter.disconnect(); leave.disconnect(); removeEventListener('scroll', onScroll); removeEventListener('resize', onScroll); };
   }, []);
+// auto-advance through the 3 steps until the person clicks one
+useEffect(() => {
+  if (!auto || matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  const id = setTimeout(() => setA((s) => (s + 1) % STEPS.length), 5200);
+  return () => clearTimeout(id);
+}, [auto, a]);
 
   return (
     <section id="features">
@@ -341,17 +348,18 @@ export default function FeatureStory() {
               AI that stays in your flow. <span>Useful intelligence. Relevant project context. The final decision stays with you.</span>
             </p>
 
-            <ol className="fs-list">
-              {STEPS.map((s, i) => (
-                <li key={s.t} className={i === a ? 'on' : ''}>
-                  <button onClick={() => setA(i)} aria-expanded={i === a}>
-                    <span className="fs-n">{String(i + 1).padStart(2, '0')}</span>
-                    <span className="fs-t">{s.t}</span>
-                  </button>
-                  <div className="fs-x"><p>{s.d}</p></div>
-                </li>
-              ))}
-            </ol>
+           <ol className="fs-list">
+  {STEPS.map((s, i) => (
+    <li key={s.t} className={i === a ? 'on' + (auto ? ' run' : '') : i < a ? 'done' : ''}>
+      <button onClick={() => setA(i)} aria-expanded={i === a}>
+        <span className="fs-n">{i < a ? '✓' : String(i + 1).padStart(2, '0')}</span>
+        <span className="fs-t">{s.t}</span>
+      </button>
+      <div className="fs-x"><p>{s.d}</p></div>
+      <i key={a} className="fs-fill" aria-hidden />
+    </li>
+  ))}
+</ol>
 
             <div className="fs-box">
               <span>Local privacy layer: {on ? 'on' : 'off'}</span>

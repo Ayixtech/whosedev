@@ -13,7 +13,7 @@ export default function About() {
         <div className="cta" style={{ marginTop: 28 }}><a className="btn p" href="/pricing">Explore WhoseDev</a><a className="btn" href="/more">Explore the architecture</a></div>
       </PageHero>
       <Blocks blocks={about} />
-      <CtaBand title="Download WhoseDev" a={['Download WhoseDev', 'https://whosedev.com/download']} b={['Talk to the team', 'https://whosedev.com/contact']} />
+      <CtaBand title="Build with WhoseDev" a={['Get Started', '/signin']} b={['Report a bug', 'https://github.com/anotiai/whosedev-issue-tracker/issues/new/choose']} />
       <Newsletter />
     </>
   );
